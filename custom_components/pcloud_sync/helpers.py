@@ -166,6 +166,45 @@ def is_protected_cache_path(
     return any(is_within(root, cache) for root in (config_dir, *allowed_roots))
 
 
+def list_folder_choices(
+    roots: Iterable[str | Path], max_depth: int = 2, limit: int = 300
+) -> list[str]:
+    """Return the allowed root folders and their sub folders (blocking).
+
+    Used to offer folders in the options form that Home Assistant already
+    allows. Hidden folders and symlinks are skipped, the result is sorted and
+    capped at *limit* entries.
+    """
+    found: set[str] = set()
+
+    def _walk(folder: Path, depth: int) -> None:
+        if len(found) >= limit:
+            return
+        found.add(str(folder))
+        if depth >= max_depth:
+            return
+        try:
+            children = sorted(os.scandir(folder), key=lambda e: e.name.lower())
+        except OSError:
+            return
+        for child in children:
+            if child.name.startswith(".") or child.is_symlink() or not child.is_dir():
+                continue
+            _walk(Path(child.path), depth + 1)
+
+    for root in sorted({str(r) for r in roots}):
+        if os.path.isdir(root) and not os.path.islink(root):
+            _walk(Path(root), 0)
+    return sorted(found)[:limit]
+
+
+def allowlist_yaml(paths: Iterable[str]) -> str:
+    """configuration.yaml snippet that allows *paths*."""
+    lines = ["homeassistant:", "  allowlist_external_dirs:"]
+    lines.extend(f'    - "{path}"' for path in paths)
+    return "\n".join(lines)
+
+
 def scan_folder(
     base: str,
     include: list[str],

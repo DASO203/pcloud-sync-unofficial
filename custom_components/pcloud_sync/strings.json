@@ -59,7 +59,7 @@
         "sections": {
           "folders": {
             "name": "Local folders & filters",
-            "description": "One folder per line. Optional remote sub folder: `/media/frigate/clips -> frigate/clips`. Folders must be allowed in Home Assistant (`allowlist_external_dirs`; `/media` is allowed by default).",
+            "description": "Pick folders from the list or type your own path. Optional remote sub folder: `/media/frigate/clips -> frigate/clips`. The list shows the folders Home Assistant already allows - other folders need to be allowed first, you will be guided through it.",
             "data": {
               "watch_folders": "Watch folders",
               "include_patterns": "Include patterns",
@@ -124,13 +124,16 @@
             }
           }
         }
+      },
+      "folder_not_allowed": {
+        "title": "Folder access needed",
+        "description": "Home Assistant does not allow access to {folders} yet. The options will be saved, but these folders are skipped until they are allowed.\n\n1. Add this to your `configuration.yaml` (merge it with an existing `homeassistant:` section):\n\n```yaml\n{yaml}\n```\n\n2. Restart Home Assistant.\n\nYou will also find this guide under **Settings → System → Repairs**, including a restart button."
       }
     },
     "error": {
       "invalid_remote_folder": "Invalid pCloud folder. Use an absolute path without '..' (not '/').",
       "invalid_watch_folder": "Invalid watch folder: {path}",
       "watch_folder_missing": "Folder does not exist: {path}",
-      "watch_folder_not_allowed": "Home Assistant does not allow access to {path}. Add it to `allowlist_external_dirs` in configuration.yaml.",
       "invalid_cache_path": "Cache folder must be an absolute path: {path}",
       "cache_path_not_allowed": "Cache folder {path} is neither inside the config folder nor an allowed folder.",
       "cache_overlaps_watch_folder": "Cache folder {path} must not be inside a watch folder (or contain one).",
@@ -321,6 +324,31 @@
         "config_entry_id": {
           "name": "pCloud account",
           "description": "Only needed if more than one account is configured."
+        }
+      }
+    }
+  },
+  "issues": {
+    "folder_not_allowed": {
+      "title": "pCloud Sync cannot read {folders}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Allow folder access for pCloud Sync",
+            "description": "Home Assistant does not allow access to {folders}, so pCloud Sync skips these folders.\n\n1. Open `configuration.yaml` (e.g. with the File editor or Studio Code Server add-on).\n2. Add the following (merge it with an existing `homeassistant:` section):\n\n```yaml\n{yaml}\n```\n\n3. Restart Home Assistant. The configuration is checked before restarting.",
+            "data": {
+              "restart": "Restart Home Assistant now"
+            },
+            "data_description": {
+              "restart": "Only enable this after you saved configuration.yaml."
+            }
+          }
+        },
+        "abort": {
+          "restart_later": "Okay - restart Home Assistant once you have added the folder. This repair disappears automatically when the folder is allowed."
+        },
+        "error": {
+          "config_invalid": "Home Assistant did not restart because the configuration is invalid. Please check configuration.yaml."
         }
       }
     }

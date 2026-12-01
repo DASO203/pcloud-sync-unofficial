@@ -140,7 +140,7 @@ Am besten zuerst den **Testmodus** aktivieren, im Log prüfen – dann deaktivie
 | Option | Standard | Beschreibung |
 |---|---|---|
 | **pCloud-Zielordner** | `/HomeAssistant/Sync` | Wurzelordner in pCloud. |
-| **Überwachte Ordner** | – | Ein lokaler Ordner pro Zeile. Optional mit Zuordnung: `/media/frigate/clips -> frigate/clips`. Ohne Zuordnung wird der Ordnername genutzt. |
+| **Überwachte Ordner** | – | Aus der Liste der freigegebenen Ordner wählen oder Pfad eintippen. Optional mit Zuordnung: `/media/frigate/clips -> frigate/clips`. Ohne Zuordnung wird der Ordnername genutzt. |
 | **Einschluss-Muster** | `*` | Kommagetrennte Glob-Muster für Dateiname und relativen Pfad, z. B. `*.mp4, *.jpg`. |
 | **Ausschluss-Muster** | `*.tmp, *.part, .*` | Greift auch auf Ordnernamen, z. B. `cache` oder `.*` (versteckt). |
 | **Sync-Intervall** | 15 Min. | `0` = nur über Button / `pcloud_sync.sync_now`. |
@@ -158,7 +158,9 @@ Am besten zuerst den **Testmodus** aktivieren, im Log prüfen – dann deaktivie
 
 ### Freigegebene Ordner
 
-Home Assistant erlaubt Integrationen nur den Zugriff auf freigegebene Ordner. `/media` (und der Ordner `www` im Konfigurationsordner) sind standardmäßig freigegeben. Alles andere muss in die `configuration.yaml`:
+Home Assistant erlaubt Integrationen nur den Zugriff auf freigegebene Ordner. Unter Home Assistant OS, Supervised und Docker sind `/media` (und der Ordner `www` im Konfigurationsordner) standardmäßig freigegeben – außer in der `configuration.yaml` ist `media_dirs` gesetzt. Die Ordnerliste in den Optionen bietet nur freigegebene Ordner an.
+
+Wird ein noch nicht freigegebener Ordner eingetragen, werden die Optionen trotzdem gespeichert und unter **Einstellungen → System → Reparaturen** erscheint eine Reparatur. Sie zeigt den passenden Eintrag für genau diesen Ordner und kann Home Assistant neu starten. Die Integration ändert die Freigabeliste nie selbst – das bleibt deine Entscheidung. Der Eintrag sieht so aus:
 
 ```yaml
 homeassistant:
@@ -329,7 +331,7 @@ Andernfalls bleibt die Datei erhalten und im Aktivitätsprotokoll steht ein Eint
 | Problem | Lösung |
 |---|---|
 | *Fehler beim Abrufen des Zugriffstokens* | Client-ID/Secret prüfen und ob die Redirect-URI der pCloud-App exakt `https://my.home-assistant.io/redirect/oauth` lautet. |
-| *Home Assistant erlaubt keinen Zugriff auf …* | Ordner unter `allowlist_external_dirs` eintragen. |
+| Reparatur *pCloud Sync kann … nicht lesen* | Reparatur öffnen und den Schritten folgen (Ordner unter `allowlist_external_dirs` eintragen, neu starten). |
 | Dateien werden nicht hochgeladen | Muster und *Mindestalter* prüfen; Testmodus aktivieren und Log ansehen. |
 | Frigate: `HTTP 404` | Clip ist noch nicht fertig – `retries` erhöhen; oder das Event hat keinen Clip (`has_clip: false`). |
 | Frigate: Verbindung abgelehnt | URL/Port prüfen. Der Hostname steht auf der Add-on-Seite; Port 5000 ist die interne API ohne Anmeldung. |

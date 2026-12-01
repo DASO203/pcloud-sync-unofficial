@@ -14,7 +14,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import config_entry_oauth2_flow, config_validation as cv
+from homeassistant.helpers import (
+    config_entry_oauth2_flow,
+    config_validation as cv,
+    issue_registry as ir,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -22,6 +26,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import PCloudApi, PCloudAuthError, PCloudError
 from .const import API_HOST_US, API_HOSTS, CONF_REGION, DOMAIN, QUOTA_UPDATE_MINUTES
 from .manager import SyncManager
+from .repairs import async_check_folder_access, issue_id
 from .services import async_setup_services
 from .settings import SyncSettings
 
@@ -100,6 +105,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PCloudSyncConfigEntry) -
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     manager.async_start()
+    await async_check_folder_access(hass, entry, settings)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
 
     _LOGGER.info(
@@ -124,3 +130,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: PCloudSyncConfigEntry) 
     """Unload a config entry."""
     await entry.runtime_data.manager.async_stop()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: PCloudSyncConfigEntry) -> None:
+    """Clean up repair issues of a removed config entry."""
+    ir.async_delete_issue(hass, DOMAIN, issue_id(entry.entry_id))

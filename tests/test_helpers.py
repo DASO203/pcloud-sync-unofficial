@@ -181,3 +181,19 @@ def test_is_protected_cache_path(tmp_path: Path):
     # dedicated sub folders are fine
     assert not helpers.is_protected_cache_path(config / "pcloud_sync_cache", config, roots)
     assert not helpers.is_protected_cache_path(media / "pcloud_sync_cache", config, roots)
+
+
+def test_list_folder_choices(tmp_path: Path):
+    media = tmp_path / "media"
+    (media / "frigate" / "clips" / "deep").mkdir(parents=True)
+    (media / ".hidden").mkdir()
+    (media / "file.txt").write_text("x")
+    choices = helpers.list_folder_choices([media, tmp_path / "missing"], max_depth=2)
+    assert choices == [str(media), str(media / "frigate"), str(media / "frigate" / "clips")]
+    assert helpers.list_folder_choices([media], limit=2) == [str(media), str(media / "frigate")]
+
+
+def test_allowlist_yaml():
+    assert helpers.allowlist_yaml(["/media", "/share/x"]) == (
+        'homeassistant:\n  allowlist_external_dirs:\n    - "/media"\n    - "/share/x"'
+    )

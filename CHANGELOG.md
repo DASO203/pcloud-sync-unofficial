@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-01
+
+### Added
+- Watch folders can be picked from a list of the folders Home Assistant already allows (including sub folders); own paths can still be typed.
+- Guided repair under **Settings → System → Repairs** when a watch folder is not allowed yet: shows the exact `configuration.yaml` snippet and can restart Home Assistant (the configuration is checked first). The repair disappears automatically once the folder is allowed.
+
+### Changed
+- Saving the options no longer fails for folders that are not allowed yet. They are saved, skipped during sync and the repair explains what to do.
+
 ## [0.3.0] - 2026-12-01
 
 ### Changed

@@ -147,7 +147,7 @@ Start with **Dry run** enabled and check the log – then disable it.
 | Option | Default | Description |
 |---|---|---|
 | **pCloud target folder** | `/HomeAssistant/Sync` | Root folder in pCloud. Everything is uploaded below it. |
-| **Watch folders** | – | One local folder per line. Optional mapping: `/media/frigate/clips -> frigate/clips`. Without mapping the folder name is used. |
+| **Watch folders** | – | Pick from the list of allowed folders or type a path. Optional mapping: `/media/frigate/clips -> frigate/clips`. Without mapping the folder name is used. |
 | **Include patterns** | `*` | Comma separated glob patterns, matched against file name and relative path, e.g. `*.mp4, *.jpg`. |
 | **Exclude patterns** | `*.tmp, *.part, .*` | Also matches folder names, e.g. `cache` or `.*` (hidden). |
 | **Sync interval** | 15 min | `0` = only via button / `pcloud_sync.sync_now`. |
@@ -165,7 +165,9 @@ Start with **Dry run** enabled and check the log – then disable it.
 
 ### Allowed folders
 
-Home Assistant only lets integrations read folders that are allowed. `/media` (and the `www` folder inside the config folder) are allowed by default. Anything else must be added to `configuration.yaml`:
+Home Assistant only lets integrations read folders that are allowed. On Home Assistant OS, Supervised and Docker `/media` (and the `www` folder inside the config folder) are allowed by default – unless `media_dirs` is set in `configuration.yaml`. The folder list in the options only offers allowed folders.
+
+If you enter a folder that is not allowed yet, the options are still saved and a repair shows up under **Settings → System → Repairs**. It shows the exact snippet for your folder and can restart Home Assistant for you. The integration never changes the allowlist itself – that stays your decision. The snippet looks like this:
 
 ```yaml
 homeassistant:
@@ -362,7 +364,7 @@ Found a security problem? See [SECURITY.md](SECURITY.md).
 | Problem | Solution |
 |---|---|
 | *Error while obtaining the access token* | Check client id/secret and that the redirect URI of your pCloud app is exactly `https://my.home-assistant.io/redirect/oauth`. |
-| *Home Assistant does not allow access to …* | Add the folder to `allowlist_external_dirs`. |
+| Repair *pCloud Sync cannot read …* | Open the repair and follow the steps (add the folder to `allowlist_external_dirs`, restart). |
 | Files are not uploaded | Check patterns and *minimum file age*; enable dry run and look at the log. |
 | Frigate: `HTTP 404` | The clip is not ready yet – increase `retries`, or the event has no clip (`has_clip: false`). |
 | Frigate: connection refused | Check the URL/port. The add-on hostname is shown on the add-on page; port 5000 is the internal, unauthenticated API. |

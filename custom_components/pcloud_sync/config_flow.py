@@ -29,7 +29,6 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
-    TextSelectorConfig,
 )
 
 from .api import PCloudApi, PCloudAuthError, PCloudError
@@ -62,8 +61,10 @@ from .helpers import (
     is_protected_cache_path,
     is_within,
     join_remote,
+    list_folder_choices,
     parse_watch_folders,
 )
+from .repairs import folder_placeholders, not_allowed_folders
 from .settings import default_options
 
 _LOGGER = logging.getLogger(__name__)
@@ -112,7 +113,7 @@ def _number(minimum: int, maximum: int, unit: str | None = None) -> NumberSelect
     return NumberSelector(config)
 
 
-def _options_schema(values: Mapping[str, Any]) -> vol.Schema:
+def _options_schema(values: Mapping[str, Any], folder_choices: list[str]) -> vol.Schema:
     """Build the (sectioned) options schema with the current values as defaults."""
 
     def opt(key: str) -> vol.Optional:
@@ -125,7 +126,16 @@ def _options_schema(values: Mapping[str, Any]) -> vol.Schema:
             vol.Required(SECTION_FOLDERS): section(
                 vol.Schema(
                     {
-                        opt(CONF_WATCH_FOLDERS): TextSelector(TextSelectorConfig(multiline=True)),
+                        vol.Optional(
+                            CONF_WATCH_FOLDERS, default=_folder_lines(values[CONF_WATCH_FOLDERS])
+                        ): SelectSelector(
+                            SelectSelectorConfig(
+                                options=folder_choices,
+                                multiple=True,
+                                custom_value=True,
+                                mode=SelectSelectorMode.DROPDOWN,
+                            )
+                        ),
                         opt(CONF_INCLUDE_PATTERNS): text,
                         opt(CONF_EXCLUDE_PATTERNS): text,
                     }
@@ -178,6 +188,20 @@ def _options_schema(values: Mapping[str, Any]) -> vol.Schema:
     )
 
 
+def _folder_lines(value: str | list[str] | None) -> list[str]:
+    """Watch folder option (one per line) as a list without empty lines."""
+    lines = value if isinstance(value, list) else str(value or "").splitlines()
+    return [line.strip() for line in lines if line and line.strip()]
+
+
+def _folder_choices(hass: HomeAssistant, configured: list[str]) -> list[str]:
+    """Allowed folders (and sub folders) plus the configured ones (blocking)."""
+    roots = [*hass.config.allowlist_external_dirs, *hass.config.media_dirs.values()]
+    choices = list_folder_choices(roots)
+    choices.extend(line for line in configured if line not in choices)
+    return choices
+
+
 def _flatten(user_input: Mapping[str, Any]) -> dict[str, Any]:
     """Turn the sectioned form input into flat options."""
     flat: dict[str, Any] = {CONF_REMOTE_FOLDER: user_input[CONF_REMOTE_FOLDER]}
@@ -186,6 +210,8 @@ def _flatten(user_input: Mapping[str, Any]) -> dict[str, Any]:
     for key in INT_KEYS:
         if key in flat:
             flat[key] = int(flat[key])
+    if isinstance(flat.get(CONF_WATCH_FOLDERS), list):
+        flat[CONF_WATCH_FOLDERS] = "\n".join(_folder_lines(flat[CONF_WATCH_FOLDERS]))
     for key in (
         CONF_WATCH_FOLDERS,
         CONF_INCLUDE_PATTERNS,
@@ -216,10 +242,6 @@ def _validate_local_paths(
     for folder in folders:
         if not os.path.isdir(folder.local):
             errors["base"] = "watch_folder_missing"
-            placeholders["path"] = folder.local
-            return errors, placeholders
-        if not hass.config.is_allowed_path(folder.local):
-            errors["base"] = "watch_folder_not_allowed"
             placeholders["path"] = folder.local
             return errors, placeholders
 
@@ -348,6 +370,11 @@ class PCloudSyncOAuth2FlowHandler(
 class PCloudSyncOptionsFlow(OptionsFlow):
     """Configure what is synced and how."""
 
+    def __init__(self) -> None:
+        """Initialize the options flow."""
+        self._options: dict[str, Any] = {}
+        self._missing: list[str] = []
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show and validate the options form."""
         errors: dict[str, str] = {}
@@ -376,11 +403,35 @@ class PCloudSyncOptionsFlow(OptionsFlow):
 
             if not errors:
                 options[CONF_FRIGATE_URL] = frigate.rstrip("/")
+                folders = [f.local for f in parse_watch_folders(options[CONF_WATCH_FOLDERS])]
+                missing = await self.hass.async_add_executor_job(
+                    not_allowed_folders, self.hass, folders
+                )
+                if missing:
+                    # Save anyway, but first explain what is still needed.
+                    self._options = options
+                    self._missing = missing
+                    return await self.async_step_folder_not_allowed()
                 return self.async_create_entry(data=options)
 
+        choices = await self.hass.async_add_executor_job(
+            _folder_choices, self.hass, _folder_lines(values[CONF_WATCH_FOLDERS])
+        )
         return self.async_show_form(
             step_id="init",
-            data_schema=_options_schema(values),
+            data_schema=_options_schema(values, choices),
             errors=errors,
             description_placeholders=placeholders,
+        )
+
+    async def async_step_folder_not_allowed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Tell the user how to allow the folders (a repair issue guides them too)."""
+        if user_input is not None:
+            return self.async_create_entry(data=self._options)
+        return self.async_show_form(
+            step_id="folder_not_allowed",
+            data_schema=vol.Schema({}),
+            description_placeholders=folder_placeholders(self._missing),
         )

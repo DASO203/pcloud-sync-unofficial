@@ -59,14 +59,14 @@
         "sections": {
           "folders": {
             "name": "Lokale Ordner & Filter",
-            "description": "Ein Ordner pro Zeile. Optionaler Unterordner in pCloud: `/media/frigate/clips -> frigate/clips`. Ordner müssen in Home Assistant freigegeben sein (`allowlist_external_dirs`; `/media` ist standardmäßig freigegeben).",
+            "description": "Ordner aus der Liste wählen oder eigenen Pfad eintippen. Optionaler Unterordner in pCloud: `/media/frigate/clips -> frigate/clips`. Die Liste zeigt die Ordner, die Home Assistant bereits freigibt - andere Ordner müssen erst freigegeben werden, du wirst dabei angeleitet.",
             "data": {
               "watch_folders": "Überwachte Ordner",
               "include_patterns": "Einschluss-Muster",
               "exclude_patterns": "Ausschluss-Muster"
             },
             "data_description": {
-              "watch_folders": "Lokale Ordner, deren Dateien hochgeladen werden (inkl. Unterordner).",
+              "watch_folders": "Lokale Ordner, deren Dateien hochgeladen werden (inklusive Unterordner).",
               "include_patterns": "Kommagetrennt, z. B. `*.mp4, *.jpg`. `*` = alles.",
               "exclude_patterns": "Kommagetrennt, z. B. `*.tmp, .*, cache/*`."
             }
@@ -124,13 +124,16 @@
             }
           }
         }
+      },
+      "folder_not_allowed": {
+        "title": "Ordnerfreigabe erforderlich",
+        "description": "Home Assistant erlaubt den Zugriff auf {folders} noch nicht. Die Optionen werden gespeichert, diese Ordner aber übersprungen, bis sie freigegeben sind.\n\n1. Folgendes in die `configuration.yaml` eintragen (mit einem vorhandenen Abschnitt `homeassistant:` zusammenführen):\n\n```yaml\n{yaml}\n```\n\n2. Home Assistant neu starten.\n\nDiese Anleitung findest du auch unter **Einstellungen → System → Reparaturen**, dort inklusive Neustart-Button."
       }
     },
     "error": {
       "invalid_remote_folder": "Ungültiger pCloud-Ordner. Nutze einen absoluten Pfad ohne '..' (nicht '/').",
       "invalid_watch_folder": "Ungültiger Ordner: {path}",
       "watch_folder_missing": "Ordner existiert nicht: {path}",
-      "watch_folder_not_allowed": "Home Assistant erlaubt keinen Zugriff auf {path}. Ergänze ihn unter `allowlist_external_dirs` in der configuration.yaml.",
       "invalid_cache_path": "Der Zwischenspeicher muss ein absoluter Pfad sein: {path}",
       "cache_path_not_allowed": "Der Zwischenspeicher {path} liegt weder im Konfigurationsordner noch in einem freigegebenen Ordner.",
       "cache_overlaps_watch_folder": "Der Zwischenspeicher {path} darf nicht in einem überwachten Ordner liegen (oder einen enthalten).",
@@ -321,6 +324,31 @@
         "config_entry_id": {
           "name": "pCloud-Konto",
           "description": "Nur nötig, wenn mehrere Konten eingerichtet sind."
+        }
+      }
+    }
+  },
+  "issues": {
+    "folder_not_allowed": {
+      "title": "pCloud Sync kann {folders} nicht lesen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ordnerzugriff für pCloud Sync freigeben",
+            "description": "Home Assistant erlaubt den Zugriff auf {folders} nicht, deshalb überspringt pCloud Sync diese Ordner.\n\n1. `configuration.yaml` öffnen (z. B. mit dem Add-on File editor oder Studio Code Server).\n2. Folgendes eintragen (mit einem vorhandenen Abschnitt `homeassistant:` zusammenführen):\n\n```yaml\n{yaml}\n```\n\n3. Home Assistant neu starten. Die Konfiguration wird vor dem Neustart geprüft.",
+            "data": {
+              "restart": "Home Assistant jetzt neu starten"
+            },
+            "data_description": {
+              "restart": "Erst aktivieren, wenn die configuration.yaml gespeichert ist."
+            }
+          }
+        },
+        "abort": {
+          "restart_later": "Alles klar - starte Home Assistant neu, sobald der Ordner eingetragen ist. Diese Reparatur verschwindet automatisch, wenn der Ordner freigegeben ist."
+        },
+        "error": {
+          "config_invalid": "Home Assistant wurde nicht neu gestartet, weil die Konfiguration ungültig ist. Bitte configuration.yaml prüfen."
         }
       }
     }
