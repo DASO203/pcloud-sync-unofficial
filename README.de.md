@@ -150,7 +150,7 @@ Am besten zuerst den **Testmodus** aktivieren, im Log prüfen – dann deaktivie
 | **Wenn die Datei schon existiert** | Umbenennen | *Umbenennen* behält beide (`datei (1).jpg`), *Überschreiben* erzeugt eine neue pCloud-Revision. |
 | **Testmodus** | aus | Nur protokollieren, nichts hochladen oder löschen. |
 | **Lokalen Zwischenspeicher nutzen** | aus | Siehe [Zwischenspeicher](#lokaler-zwischenspeicher). |
-| **Ordner für den Zwischenspeicher** | `<config>/pcloud_sync_cache` | Muss im Konfigurationsordner oder einem freigegebenen Ordner liegen und darf sich nicht mit einem überwachten Ordner überschneiden. |
+| **Ordner für den Zwischenspeicher** | `<config>/pcloud_sync_cache` | Muss ein eigener Unterordner im Konfigurationsordner oder in einem freigegebenen Ordner sein – nicht der Konfigurationsordner, kein freigegebener Ordner wie `/media` und kein übergeordneter Ordner davon – und darf sich nicht mit einem überwachten Ordner überschneiden. Es werden nur Dateien hochgeladen und gelöscht, die die Integration selbst abgelegt hat. |
 | **Frigate-URL** | – | z. B. `http://ccab4aaf-frigate:5000` (Frigate-Add-on) oder `http://<ip>:5000`. |
 | **Max. Dateien pro Sync** | 200 | Der Rest folgt im nächsten Lauf. |
 | **Parallele Uploads** | 2 | 1–4. |
@@ -262,7 +262,7 @@ Alle Aktionen liefern eine Antwort (`response_variable`) und akzeptieren optiona
 | `pcloud_sync.sync_now` | – | Überwachte Ordner (und Zwischenspeicher) sofort synchronisieren. |
 | `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload` | Eine lokale Datei hochladen (muss in einem freigegebenen Ordner liegen). |
 | `pcloud_sync.upload_camera_snapshot` | `entity_id`, `subfolder`, `filename` | Snapshot einer oder mehrerer Kameras. |
-| `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `frigate_url`, `retries` | Von Frigate laden und hochladen. Versucht es alle 10 s erneut, solange Frigate den Clip noch erstellt. |
+| `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `retries` | Von Frigate laden (URL aus den Optionen der Integration) und hochladen. Versucht es alle 10 s erneut, solange Frigate den Clip noch erstellt. |
 | `pcloud_sync.list_folder` | `path`, `recursive` | **Zurücklesen:** Dateien unterhalb des Zielordners auflisten. *Nur für Administratoren.* |
 | `pcloud_sync.get_file_link` | `path` | **Zurücklesen:** zeitlich begrenzter Download-Link einer Datei unterhalb des Zielordners. *Nur für Administratoren.* |
 

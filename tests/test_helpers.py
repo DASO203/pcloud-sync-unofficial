@@ -168,3 +168,16 @@ def test_human_size():
     assert helpers.human_size(512) == "512 B"
     assert helpers.human_size(1536) == "1.5 KB"
     assert helpers.human_size(5 * 1024**3) == "5.0 GB"
+
+
+def test_is_protected_cache_path(tmp_path: Path):
+    config = tmp_path / "config"
+    media = tmp_path / "media"
+    roots = [media]
+    # the config folder, an allowed root and their parents are refused
+    assert helpers.is_protected_cache_path(config, config, roots)
+    assert helpers.is_protected_cache_path(media, config, roots)
+    assert helpers.is_protected_cache_path(tmp_path, config, roots)
+    # dedicated sub folders are fine
+    assert not helpers.is_protected_cache_path(config / "pcloud_sync_cache", config, roots)
+    assert not helpers.is_protected_cache_path(media / "pcloud_sync_cache", config, roots)

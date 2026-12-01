@@ -29,7 +29,6 @@ from .const import (
     ATTR_RECURSIVE,
     ATTR_RETRIES,
     ATTR_SUBFOLDER,
-    CONF_FRIGATE_URL,
     DOMAIN,
     MEDIA_BOTH,
     MEDIA_CLIP,
@@ -74,7 +73,6 @@ UPLOAD_FRIGATE_SCHEMA = vol.Schema(
             [MEDIA_CLIP, MEDIA_SNAPSHOT, MEDIA_BOTH]
         ),
         vol.Optional(ATTR_CAMERA_NAME): cv.string,
-        vol.Optional(CONF_FRIGATE_URL): cv.url,
         vol.Optional(ATTR_RETRIES, default=3): vol.All(vol.Coerce(int), vol.Range(0, 10)),
     }
 )
@@ -133,7 +131,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
             call.data[ATTR_MEDIA],
             call.data.get(ATTR_CAMERA_NAME),
             call.data.get(ATTR_SUBFOLDER),
-            call.data.get(CONF_FRIGATE_URL),
             call.data[ATTR_RETRIES],
         )
 

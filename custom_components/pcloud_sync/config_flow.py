@@ -57,7 +57,13 @@ from .const import (
     DEFAULT_REMOTE_FOLDER,
     DOMAIN,
 )
-from .helpers import UnsafePathError, is_within, join_remote, parse_watch_folders
+from .helpers import (
+    UnsafePathError,
+    is_protected_cache_path,
+    is_within,
+    join_remote,
+    parse_watch_folders,
+)
 from .settings import default_options
 
 _LOGGER = logging.getLogger(__name__)
@@ -227,6 +233,11 @@ def _validate_local_paths(
             errors["base"] = "cache_path_not_allowed"
             placeholders["path"] = cache
             return errors, placeholders
+        roots = [*hass.config.allowlist_external_dirs, *hass.config.media_dirs.values()]
+        if is_protected_cache_path(cache, hass.config.config_dir, roots):
+            errors["base"] = "cache_path_protected"
+            placeholders["path"] = cache
+            return errors, placeholders
         if any(is_within(cache, f.local) or is_within(f.local, cache) for f in folders):
             errors["base"] = "cache_overlaps_watch_folder"
             placeholders["path"] = cache
@@ -301,7 +312,7 @@ class PCloudSyncOAuth2FlowHandler(
                     options = default_options(self.hass)
                     options[CONF_REMOTE_FOLDER] = remote
                     return self.async_create_entry(
-                        title=f"pCloud ({self._account})",
+                        title="pCloud",
                         data=self._oauth_data,
                         options=options,
                     )

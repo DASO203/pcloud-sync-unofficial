@@ -98,7 +98,7 @@
               "cache_path": "Ordner für den Zwischenspeicher"
             },
             "data_description": {
-              "cache_path": "Muss im Konfigurationsordner oder einem freigegebenen Ordner liegen. Hinweis: Ein Ordner in /config ist Teil der Home-Assistant-Backups."
+              "cache_path": "Muss ein eigener Unterordner im Konfigurationsordner oder in einem freigegebenen Ordner sein (nicht der Konfigurationsordner oder z. B. /media selbst). Es werden nur Dateien hochgeladen und gelöscht, die diese Integration selbst abgelegt hat. Hinweis: Ein Ordner in /config ist Teil der Home-Assistant-Backups."
             }
           },
           "sources": {
@@ -135,7 +135,8 @@
       "cache_path_not_allowed": "Der Zwischenspeicher {path} liegt weder im Konfigurationsordner noch in einem freigegebenen Ordner.",
       "cache_overlaps_watch_folder": "Der Zwischenspeicher {path} darf nicht in einem überwachten Ordner liegen (oder einen enthalten).",
       "cache_path_not_writable": "Der Zwischenspeicher {path} kann nicht angelegt werden.",
-      "invalid_frigate_url": "Die Frigate-URL muss mit http:// oder https:// beginnen."
+      "invalid_frigate_url": "Die Frigate-URL muss mit http:// oder https:// beginnen.",
+      "cache_path_protected": "Der Zwischenspeicher {path} muss ein eigener Unterordner sein - nicht der Konfigurationsordner, nicht ein freigegebener Ordner wie /media und kein Ordner, der einen davon enthält."
     }
   },
   "selector": {
@@ -280,10 +281,6 @@
         "subfolder": {
           "name": "Unterordner",
           "description": "Standard: frigate/[kamera]."
-        },
-        "frigate_url": {
-          "name": "Frigate-URL",
-          "description": "Überschreibt die Frigate-URL aus den Optionen."
         },
         "retries": {
           "name": "Wiederholungen",

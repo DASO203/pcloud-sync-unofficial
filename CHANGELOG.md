@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+### Changed
+- The device is now always called `pCloud` and new config entries are titled `pCloud`; the account email no longer ends up in device names, entity ids, dashboards or logs. Existing entity ids are kept – rename them in the entity settings if they contain your email.
+- The local cache only uploads and deletes files the integration wrote into it itself. Other files in the cache folder are left untouched. Files that were already waiting in the cache before this update are no longer retried automatically – upload them with `upload_file` or move them away.
+
+### Removed
+- `frigate_url` field of the `upload_frigate_event` action. The Frigate URL is now only taken from the integration options (set by an administrator).
+
+### Security
+- The cache folder can no longer be the config folder, an allowed root such as `/media`, or a parent of one.
+
 ## [0.2.0] - 2026-11-25
 
 ### Added

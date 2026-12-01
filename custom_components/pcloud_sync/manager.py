@@ -7,6 +7,9 @@ Safety rules implemented here (see also SECURITY.md):
 * A local file is only deleted if the user enabled it, the upload succeeded,
   pCloud's SHA-1 equals the local SHA-1, and the file did not change while it
   was uploaded. Anything else keeps the local file.
+* The local cache only ever uploads and deletes files this integration wrote
+  into it itself (tracked in a persistent list); anything else in the cache
+  folder is left alone.
 * In dry-run mode nothing is uploaded or deleted - only logged.
 * Every action is logged, fired as an event and kept in an activity log.
 """
@@ -110,6 +113,9 @@ class SyncManager:
         self.stats = SyncStats()
         self.activity: deque[dict[str, Any]] = deque(maxlen=ACTIVITY_LOG_SIZE)
         self._files: dict[str, dict[str, Any]] = {}
+        # Files this integration wrote into the cache: path -> size, mtime, remote folder.
+        self._cached: dict[str, dict[str, Any]] = {}
+        self._cache_in_flight: set[str] = set()
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{STORAGE_KEY_PREFIX}.{entry.entry_id}"
         )
@@ -124,6 +130,7 @@ class SyncManager:
         """Restore persisted state."""
         data = await self._store.async_load() or {}
         self._files = data.get("files", {})
+        self._cached = data.get("cache", {})
         stats = data.get("stats", {})
         self.stats = SyncStats(**{k: int(v) for k, v in stats.items() if hasattr(SyncStats, k)})
         if last := data.get("last_sync"):
@@ -159,6 +166,7 @@ class SyncManager:
     def _data_to_save(self) -> dict[str, Any]:
         return {
             "files": self._files,
+            "cache": self._cached,
             "stats": {
                 "uploaded_files": self.stats.uploaded_files,
                 "uploaded_bytes": self.stats.uploaded_bytes,
@@ -333,6 +341,8 @@ class SyncManager:
             info["deleted_local"] = await self._delete_local(file, base, verified, source)
             if info["deleted_local"] and state_key is not None:
                 self._files.pop(state_key, None)
+            if info["deleted_local"]:
+                self._cached.pop(file.path, None)
         self._schedule_save()
         return info
 
@@ -499,19 +509,58 @@ class SyncManager:
     async def _cache_jobs(
         self, now: float
     ) -> list[tuple[LocalFile, str, str, bool, str, str | None]]:
-        """Files left in the cache (e.g. failed uploads) are retried each sync."""
+        """Retry cached files that are still waiting for an upload.
+
+        Only files this integration wrote into the cache are considered - the
+        folder itself is never scanned, so foreign files are never uploaded
+        or deleted.
+        """
         cache = self.settings.cache_path
-        if not await self.hass.async_add_executor_job(os.path.isdir, cache):
-            return []
-        files = await self.hass.async_add_executor_job(
-            lambda: list(scan_folder(cache, ["*"], [f"*{_PART_SUFFIX}"], min_age=5, now=now))
-        )
-        jobs = []
-        for f in files:
-            parent = str(PurePosixPath(f.relative).parent)
-            remote = join_remote(self.settings.remote_folder, "" if parent == "." else parent)
-            jobs.append((f, remote, cache, True, "cache", None))
-        return jobs
+        entries = dict(self._cached)
+
+        def _collect() -> tuple[list[LocalFile], list[str]]:
+            files: list[LocalFile] = []
+            stale: list[str] = []
+            for path, meta in entries.items():
+                try:
+                    stat = os.stat(path, follow_symlinks=False)
+                except OSError:
+                    stale.append(path)
+                    continue
+                if (
+                    not is_within(path, cache)
+                    or not os.path.isfile(path)
+                    or os.path.islink(path)
+                    or stat.st_size != meta.get("s")
+                    or stat.st_mtime != meta.get("m")
+                ):
+                    # Gone, moved out of the cache or changed by someone else: not ours anymore.
+                    stale.append(path)
+                    continue
+                if now - stat.st_mtime < 5:
+                    continue
+                relative = Path(path).relative_to(cache).as_posix()
+                files.append(
+                    LocalFile(path=path, relative=relative, size=stat.st_size, mtime=stat.st_mtime)
+                )
+            return files, stale
+
+        files, stale = await self.hass.async_add_executor_job(_collect)
+        for path in stale:
+            self._cached.pop(path, None)
+        if stale:
+            self._schedule_save()
+        return [
+            (f, self._cached[f.path]["r"], cache, True, "cache", None)
+            for f in files
+            if f.path in self._cached and f.path not in self._cache_in_flight
+        ]
+
+    async def _register_cached(self, target: Path, remote_folder: str) -> None:
+        """Remember a file this integration wrote into the cache (saved at once)."""
+        stat = await self.hass.async_add_executor_job(target.stat)
+        self._cached[str(target)] = {"s": stat.st_size, "m": stat.st_mtime, "r": remote_folder}
+        await self._store.async_save(self._data_to_save())
 
     # ---------------------------------------------------------------- service uploads
 
@@ -524,14 +573,19 @@ class SyncManager:
     async def _store_in_cache_and_upload(
         self, target: Path, source: str, remote_folder: str
     ) -> dict[str, Any]:
-        stat = await self.hass.async_add_executor_job(target.stat)
-        relative = target.relative_to(self.settings.cache_path).as_posix()
-        file = LocalFile(
-            path=str(target), relative=relative, size=stat.st_size, mtime=stat.st_mtime
-        )
-        info = await self._upload_local_file(
-            file, remote_folder, base=self.settings.cache_path, delete_after=True, source=source
-        )
+        self._cache_in_flight.add(str(target))
+        try:
+            await self._register_cached(target, remote_folder)
+            stat = await self.hass.async_add_executor_job(target.stat)
+            relative = target.relative_to(self.settings.cache_path).as_posix()
+            file = LocalFile(
+                path=str(target), relative=relative, size=stat.st_size, mtime=stat.st_mtime
+            )
+            info = await self._upload_local_file(
+                file, remote_folder, base=self.settings.cache_path, delete_after=True, source=source
+            )
+        finally:
+            self._cache_in_flight.discard(str(target))
         if info is None:
             if self.settings.dry_run:
                 return {"dry_run": True, "cached": str(target)}
@@ -736,15 +790,12 @@ class SyncManager:
         media: str,
         camera_name: str | None,
         subfolder: str | None,
-        frigate_url: str | None,
         retries: int,
     ) -> dict[str, Any]:
         """Download clip and/or snapshot of a Frigate event and upload it."""
-        base = (frigate_url or self.settings.frigate_url or "").rstrip("/")
+        base = (self.settings.frigate_url or "").rstrip("/")
         if not base.startswith(("http://", "https://")):
-            raise HomeAssistantError(
-                "No Frigate URL configured (integration options or service field)"
-            )
+            raise HomeAssistantError("No Frigate URL configured in the integration options")
         if not _FRIGATE_EVENT_ID.match(event_id):
             raise HomeAssistantError(f"Invalid Frigate event id: {event_id!r}")
 
@@ -827,6 +878,7 @@ class SyncManager:
             "pending": self.pending,
             "stats": self._data_to_save()["stats"],
             "tracked_files": len(self._files),
+            "cached_files": len(self._cached),
             "activity": list(self.activity),
         }
 

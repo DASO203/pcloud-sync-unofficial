@@ -98,7 +98,7 @@
               "cache_path": "Cache folder"
             },
             "data_description": {
-              "cache_path": "Must be inside the config folder or an allowed folder. Note: a folder inside /config is part of Home Assistant backups."
+              "cache_path": "Must be a dedicated sub folder inside the config folder or an allowed folder (not the config folder or e.g. /media itself). Only files written by this integration are uploaded and deleted. Note: a folder inside /config is part of Home Assistant backups."
             }
           },
           "sources": {
@@ -135,7 +135,8 @@
       "cache_path_not_allowed": "Cache folder {path} is neither inside the config folder nor an allowed folder.",
       "cache_overlaps_watch_folder": "Cache folder {path} must not be inside a watch folder (or contain one).",
       "cache_path_not_writable": "Cache folder {path} cannot be created.",
-      "invalid_frigate_url": "The Frigate URL must start with http:// or https://."
+      "invalid_frigate_url": "The Frigate URL must start with http:// or https://.",
+      "cache_path_protected": "Cache folder {path} must be a dedicated sub folder - it must not be the config folder, an allowed folder such as /media, or a folder that contains one of them."
     }
   },
   "selector": {
@@ -280,10 +281,6 @@
         "subfolder": {
           "name": "Sub folder",
           "description": "Default: frigate/[camera]."
-        },
-        "frigate_url": {
-          "name": "Frigate URL",
-          "description": "Overrides the Frigate URL from the options."
         },
         "retries": {
           "name": "Retries",

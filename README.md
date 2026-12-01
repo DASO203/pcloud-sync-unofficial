@@ -157,7 +157,7 @@ Start with **Dry run** enabled and check the log – then disable it.
 | **If the file already exists** | Rename | *Rename* keeps both (`file (1).jpg`), *Overwrite* creates a new pCloud revision. |
 | **Dry run** | off | Log only, nothing is uploaded or deleted. |
 | **Use local cache** | off | See [Local cache](#local-cache). |
-| **Cache folder** | `<config>/pcloud_sync_cache` | Must be inside the config folder or an allowed folder, must not overlap a watch folder. |
+| **Cache folder** | `<config>/pcloud_sync_cache` | Must be a dedicated sub folder inside the config folder or an allowed folder – not the config folder, an allowed root such as `/media`, or a parent of one – and must not overlap a watch folder. Only files the integration wrote itself are uploaded and deleted. |
 | **Frigate URL** | – | e.g. `http://ccab4aaf-frigate:5000` (Frigate add-on) or `http://<ip>:5000`. |
 | **Max. files per sync** | 200 | Remaining files follow in the next run. |
 | **Parallel uploads** | 2 | 1–4. |
@@ -269,7 +269,7 @@ All actions return a response (use `response_variable`) and accept an optional `
 | `pcloud_sync.sync_now` | – | Scan watch folders (and cache) now. |
 | `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload` | Upload one local file (must be in an allowed folder). |
 | `pcloud_sync.upload_camera_snapshot` | `entity_id`, `subfolder`, `filename` | Snapshot of one or more cameras. |
-| `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `frigate_url`, `retries` | Download from Frigate and upload. Retries every 10 s while Frigate is still creating the clip. |
+| `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `retries` | Download from Frigate (URL from the integration options) and upload. Retries every 10 s while Frigate is still creating the clip. |
 | `pcloud_sync.list_folder` | `path`, `recursive` | **Read back:** list files below the target folder. *Administrators only.* |
 | `pcloud_sync.get_file_link` | `path` | **Read back:** temporary download link of a file below the target folder. *Administrators only.* |
 

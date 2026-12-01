@@ -21,7 +21,7 @@ class PCloudSyncEntity(Entity):
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
+            name="pCloud",
             manufacturer="pCloud (unofficial integration)",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url="https://my.pcloud.com",

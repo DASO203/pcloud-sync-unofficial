@@ -155,6 +155,17 @@ def is_within(path: str | Path, base: str | Path) -> bool:
     return True
 
 
+def is_protected_cache_path(
+    cache: str | Path, config_dir: str | Path, allowed_roots: Iterable[str | Path]
+) -> bool:
+    """Return True if *cache* is the config folder, an allowed root or a parent of one.
+
+    Such folders contain data the integration did not write (``.storage``,
+    the user's media, ...) and must never be used as the cache.
+    """
+    return any(is_within(root, cache) for root in (config_dir, *allowed_roots))
+
+
 def scan_folder(
     base: str,
     include: list[str],
