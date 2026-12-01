@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-01
+
+### Added
+- The pCloud target folder can be picked from the existing pCloud folders (first three levels) during setup and in the options; new paths can still be typed and are created.
+
+### Documentation
+- The pCloud app needs access to all files. If it is limited to its own app folder, uploads end up under `Applications/<app name>/`.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

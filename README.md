@@ -123,7 +123,7 @@ The integration deliberately ships **no** shared client id/secret. You create yo
 1. Sign in at **<https://docs.pcloud.com/my_apps/>** → **New app**
 2. Name: e.g. `Home Assistant`
 3. **Redirect URI**: `https://my.home-assistant.io/redirect/oauth`
-4. Permissions: the app needs access to **your files** (read/write)
+4. Permissions: the app needs access to **all your files** (read/write). If it is limited to its own app folder, everything ends up under `Applications/<app name>/` in pCloud instead of the folder you chose. In that case change the permission, then remove the integration and add it again so a new token with the new permission is issued.
 5. Note **Client ID** and **Client secret**
 
 ### 2. Add the integration
@@ -146,7 +146,7 @@ Start with **Dry run** enabled and check the log – then disable it.
 
 | Option | Default | Description |
 |---|---|---|
-| **pCloud target folder** | `/HomeAssistant/Sync` | Root folder in pCloud. Everything is uploaded below it. |
+| **pCloud target folder** | `/HomeAssistant/Sync` | Root folder in pCloud. Everything is uploaded below it. Pick an existing folder from the list or type a new path. |
 | **Watch folders** | – | Pick from the list of allowed folders or type a path. Optional mapping: `/media/frigate/clips -> frigate/clips`. Without mapping the folder name is used. |
 | **Include patterns** | `*` | Comma separated glob patterns, matched against file name and relative path, e.g. `*.mp4, *.jpg`. |
 | **Exclude patterns** | `*.tmp, *.part, .*` | Also matches folder names, e.g. `cache` or `.*` (hidden). |

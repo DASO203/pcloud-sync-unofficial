@@ -9,12 +9,12 @@
       },
       "settings": {
         "title": "Zielordner in pCloud",
-        "description": "Verbunden als **{account}**. Alle Daten werden unterhalb dieses Ordners abgelegt. Er wird angelegt, falls er noch nicht existiert.",
+        "description": "Verbunden als **{account}**. Alle Daten werden unterhalb dieses Ordners abgelegt. Vorhandenen Ordner wählen oder neuen Pfad eintippen - er wird angelegt, falls er nicht existiert.\n\nZeigt die Liste nur den Inhalt eines Ordners mit dem Namen deiner pCloud-App (Uploads landen unter *Applications/<App-Name>*), hat deine pCloud-App nur Zugriff auf ihren eigenen App-Ordner. Gib der App in den pCloud-Entwicklereinstellungen Zugriff auf alle Dateien und füge die Integration erneut hinzu.",
         "data": {
           "remote_folder": "pCloud-Ordner"
         },
         "data_description": {
-          "remote_folder": "Absoluter Pfad in deinem pCloud-Laufwerk, z. B. /HomeAssistant/Sync"
+          "remote_folder": "Vorhandenen pCloud-Ordner wählen oder Pfad eintippen, z. B. /HomeAssistant/Sync. Fehlende Ordner werden angelegt."
         }
       },
       "reauth_confirm": {
@@ -54,7 +54,7 @@
           "remote_folder": "pCloud-Zielordner"
         },
         "data_description": {
-          "remote_folder": "Alles wird unterhalb dieses pCloud-Ordners abgelegt."
+          "remote_folder": "Vorhandenen pCloud-Ordner wählen oder Pfad eintippen, z. B. /HomeAssistant/Sync. Fehlende Ordner werden angelegt."
         },
         "sections": {
           "folders": {

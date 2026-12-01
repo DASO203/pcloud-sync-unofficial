@@ -253,6 +253,11 @@ class PCloudApi:
         result = await self._call("listfolder", {"path": path or "/", "recursive": int(recursive)})
         return result.get("metadata") or {}
 
+    async def async_folder_tree(self) -> dict[str, Any]:
+        """Return the folder tree of the whole drive (folders only, no files)."""
+        result = await self._call("listfolder", {"path": "/", "recursive": 1, "nofiles": 1})
+        return result.get("metadata") or {}
+
     async def async_file_link(self, path: str) -> tuple[str, str | None]:
         """Return a temporary download URL of the file at *path* and its expiry."""
         result = await self._call("getfilelink", {"path": path, "forcedownload": 0})

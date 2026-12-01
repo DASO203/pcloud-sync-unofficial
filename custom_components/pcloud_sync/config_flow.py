@@ -13,6 +13,7 @@ import voluptuous as vol
 from homeassistant.config_entries import (
     SOURCE_REAUTH,
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlowResult,
     OptionsFlow,
 )
@@ -63,6 +64,7 @@ from .helpers import (
     join_remote,
     list_folder_choices,
     parse_watch_folders,
+    remote_folder_choices,
 )
 from .repairs import folder_placeholders, not_allowed_folders
 from .settings import default_options
@@ -113,7 +115,9 @@ def _number(minimum: int, maximum: int, unit: str | None = None) -> NumberSelect
     return NumberSelector(config)
 
 
-def _options_schema(values: Mapping[str, Any], folder_choices: list[str]) -> vol.Schema:
+def _options_schema(
+    values: Mapping[str, Any], folder_choices: list[str], remote_choices: list[str]
+) -> vol.Schema:
     """Build the (sectioned) options schema with the current values as defaults."""
 
     def opt(key: str) -> vol.Optional:
@@ -122,7 +126,9 @@ def _options_schema(values: Mapping[str, Any], folder_choices: list[str]) -> vol
     text = TextSelector()
     return vol.Schema(
         {
-            vol.Required(CONF_REMOTE_FOLDER, default=values[CONF_REMOTE_FOLDER]): text,
+            vol.Required(CONF_REMOTE_FOLDER, default=values[CONF_REMOTE_FOLDER]): _remote_selector(
+                remote_choices
+            ),
             vol.Required(SECTION_FOLDERS): section(
                 vol.Schema(
                     {
@@ -186,6 +192,26 @@ def _options_schema(values: Mapping[str, Any], folder_choices: list[str]) -> vol
             ),
         }
     )
+
+
+def _remote_selector(choices: list[str]) -> SelectSelector:
+    """Dropdown of existing pCloud folders; any other path can be typed."""
+    return SelectSelector(
+        SelectSelectorConfig(options=choices, custom_value=True, mode=SelectSelectorMode.DROPDOWN)
+    )
+
+
+async def _remote_choices(api: PCloudApi | None, current: str) -> list[str]:
+    """Existing pCloud folders (first levels) plus *current* (on top)."""
+    choices: list[str] = []
+    if api is not None:
+        try:
+            choices = remote_folder_choices(await api.async_folder_tree())
+        except PCloudError as err:
+            _LOGGER.debug("Could not list pCloud folders: %s", err)
+    if current:
+        choices = [current, *(c for c in choices if c != current)]
+    return choices
 
 
 def _folder_lines(value: str | list[str] | None) -> list[str]:
@@ -285,6 +311,7 @@ class PCloudSyncOAuth2FlowHandler(
         super().__init__()
         self._oauth_data: dict[str, Any] = {}
         self._account = ""
+        self._api: PCloudApi | None = None
 
     @property
     def logger(self) -> logging.Logger:
@@ -315,6 +342,7 @@ class PCloudSyncOAuth2FlowHandler(
 
         self._oauth_data = {**data, CONF_REGION: token.get("pcloud_region", "us")}
         self._account = str(info.get("email") or info["userid"])
+        self._api = api
         return await self.async_step_settings()
 
     async def async_step_settings(
@@ -342,7 +370,12 @@ class PCloudSyncOAuth2FlowHandler(
         return self.async_show_form(
             step_id="settings",
             data_schema=vol.Schema(
-                {vol.Required(CONF_REMOTE_FOLDER, default=DEFAULT_REMOTE_FOLDER): TextSelector()}
+                {
+                    vol.Required(
+                        CONF_REMOTE_FOLDER,
+                        default=(user_input or {}).get(CONF_REMOTE_FOLDER, DEFAULT_REMOTE_FOLDER),
+                    ): _remote_selector(await _remote_choices(self._api, DEFAULT_REMOTE_FOLDER))
+                }
             ),
             description_placeholders={"account": self._account},
             errors=errors,
@@ -417,9 +450,12 @@ class PCloudSyncOptionsFlow(OptionsFlow):
         choices = await self.hass.async_add_executor_job(
             _folder_choices, self.hass, _folder_lines(values[CONF_WATCH_FOLDERS])
         )
+        entry = self.config_entry
+        api = entry.runtime_data.api if entry.state is ConfigEntryState.LOADED else None
+        remote = await _remote_choices(api, str(values[CONF_REMOTE_FOLDER]))
         return self.async_show_form(
             step_id="init",
-            data_schema=_options_schema(values, choices),
+            data_schema=_options_schema(values, choices, remote),
             errors=errors,
             description_placeholders=placeholders,
         )

@@ -14,6 +14,7 @@ import hashlib
 import os
 from pathlib import Path, PurePosixPath
 import re
+from typing import Any
 
 # Characters pCloud (and most file systems) do not accept in names.
 _FORBIDDEN_CHARS = re.compile(r'[\x00-\x1f\x7f<>:"\\|?*]')
@@ -196,6 +197,27 @@ def list_folder_choices(
         if os.path.isdir(root) and not os.path.islink(root):
             _walk(Path(root), 0)
     return sorted(found)[:limit]
+
+
+def remote_folder_choices(tree: dict[str, Any], max_depth: int = 3, limit: int = 300) -> list[str]:
+    """Absolute pCloud folder paths from a ``listfolder`` tree.
+
+    Only the first *max_depth* levels are returned (sorted, at most *limit*).
+    """
+    found: list[str] = []
+
+    def _walk(node: dict[str, Any], prefix: str, depth: int) -> None:
+        if depth >= max_depth:
+            return
+        for item in node.get("contents") or []:
+            if not item.get("isfolder") or not item.get("name"):
+                continue
+            path = f"{prefix}/{item['name']}"
+            found.append(path)
+            _walk(item, path, depth + 1)
+
+    _walk(tree, "", 0)
+    return sorted(found, key=str.lower)[:limit]
 
 
 def allowlist_yaml(paths: Iterable[str]) -> str:

@@ -197,3 +197,29 @@ def test_allowlist_yaml():
     assert helpers.allowlist_yaml(["/media", "/share/x"]) == (
         'homeassistant:\n  allowlist_external_dirs:\n    - "/media"\n    - "/share/x"'
     )
+
+
+def test_remote_folder_choices():
+    tree = {
+        "contents": [
+            {"name": "Photos", "isfolder": True, "contents": []},
+            {"name": "file.jpg", "isfolder": False},
+            {
+                "name": "HomeAssistant",
+                "isfolder": True,
+                "contents": [
+                    {
+                        "name": "Sync",
+                        "isfolder": True,
+                        "contents": [{"name": "deep", "isfolder": True, "contents": []}],
+                    }
+                ],
+            },
+        ]
+    }
+    assert helpers.remote_folder_choices(tree, max_depth=2) == [
+        "/HomeAssistant",
+        "/HomeAssistant/Sync",
+        "/Photos",
+    ]
+    assert helpers.remote_folder_choices({}) == []

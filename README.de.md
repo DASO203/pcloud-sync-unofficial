@@ -119,7 +119,7 @@ Die Integration enthält bewusst **keine** gemeinsame Client-ID bzw. kein Secret
 1. Unter **<https://docs.pcloud.com/my_apps/>** anmelden → **New app**
 2. Name: z. B. `Home Assistant`
 3. **Redirect URI**: `https://my.home-assistant.io/redirect/oauth`
-4. Berechtigung: Zugriff auf **deine Dateien** (lesen/schreiben)
+4. Berechtigung: Zugriff auf **alle deine Dateien** (lesen/schreiben). Ist die App auf ihren eigenen App-Ordner beschränkt, landet alles in pCloud unter `Applications/<App-Name>/` statt im gewählten Ordner. Dann die Berechtigung ändern, die Integration entfernen und neu hinzufügen, damit ein neues Token mit der neuen Berechtigung ausgestellt wird.
 5. **Client ID** und **Client Secret** notieren
 
 ### 2. Integration hinzufügen
@@ -139,7 +139,7 @@ Am besten zuerst den **Testmodus** aktivieren, im Log prüfen – dann deaktivie
 
 | Option | Standard | Beschreibung |
 |---|---|---|
-| **pCloud-Zielordner** | `/HomeAssistant/Sync` | Wurzelordner in pCloud. |
+| **pCloud-Zielordner** | `/HomeAssistant/Sync` | Wurzelordner in pCloud. Vorhandenen Ordner aus der Liste wählen oder neuen Pfad eintippen. |
 | **Überwachte Ordner** | – | Aus der Liste der freigegebenen Ordner wählen oder Pfad eintippen. Optional mit Zuordnung: `/media/frigate/clips -> frigate/clips`. Ohne Zuordnung wird der Ordnername genutzt. |
 | **Einschluss-Muster** | `*` | Kommagetrennte Glob-Muster für Dateiname und relativen Pfad, z. B. `*.mp4, *.jpg`. |
 | **Ausschluss-Muster** | `*.tmp, *.part, .*` | Greift auch auf Ordnernamen, z. B. `cache` oder `.*` (versteckt). |

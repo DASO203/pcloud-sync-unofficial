@@ -9,12 +9,12 @@
       },
       "settings": {
         "title": "Target folder in pCloud",
-        "description": "Connected as **{account}**. All data is uploaded below this folder. It is created if it does not exist.",
+        "description": "Connected as **{account}**. All data is uploaded below this folder. Pick an existing folder or type a new path - it is created if it does not exist.\n\nIf the list only shows the contents of a folder named after your pCloud app (uploads end up under *Applications/<app name>*), your pCloud app only has access to its own app folder. Give the app access to all files in the pCloud developer settings and add the integration again.",
         "data": {
           "remote_folder": "pCloud folder"
         },
         "data_description": {
-          "remote_folder": "Absolute path in your pCloud drive, e.g. /HomeAssistant/Sync"
+          "remote_folder": "Pick an existing pCloud folder or type a path, e.g. /HomeAssistant/Sync. Missing folders are created."
         }
       },
       "reauth_confirm": {
@@ -54,7 +54,7 @@
           "remote_folder": "pCloud target folder"
         },
         "data_description": {
-          "remote_folder": "Everything is uploaded below this pCloud folder."
+          "remote_folder": "Pick an existing pCloud folder or type a path, e.g. /HomeAssistant/Sync. Missing folders are created."
         },
         "sections": {
           "folders": {
