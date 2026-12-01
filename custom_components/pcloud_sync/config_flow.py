@@ -30,6 +30,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TimeSelector,
 )
 
 from .api import PCloudApi, PCloudAuthError, PCloudError
@@ -49,13 +50,18 @@ from .const import (
     CONF_REGION,
     CONF_REMOTE_FOLDER,
     CONF_SCAN_INTERVAL,
+    CONF_SYNC_SCHEDULE,
+    CONF_SYNC_TIME,
     CONF_UPLOAD_TIMEOUT,
     CONF_USE_LOCAL_CACHE,
     CONF_WATCH_FOLDERS,
     CONFLICT_OVERWRITE,
     CONFLICT_RENAME,
     DEFAULT_REMOTE_FOLDER,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    SCHEDULE_MANUAL,
+    SCHEDULES,
 )
 from .helpers import (
     UnsafePathError,
@@ -71,6 +77,7 @@ from .settings import default_options
 
 _LOGGER = logging.getLogger(__name__)
 
+SECTION_SCHEDULE = "schedule"
 SECTION_FOLDERS = "folders"
 SECTION_BEHAVIOUR = "behaviour"
 SECTION_CACHE = "cache"
@@ -78,13 +85,13 @@ SECTION_SOURCES = "sources"
 SECTION_ADVANCED = "advanced"
 
 SECTION_KEYS: dict[str, tuple[str, ...]] = {
+    SECTION_SCHEDULE: (CONF_SYNC_SCHEDULE, CONF_SCAN_INTERVAL, CONF_SYNC_TIME),
     SECTION_FOLDERS: (
         CONF_WATCH_FOLDERS,
         CONF_INCLUDE_PATTERNS,
         CONF_EXCLUDE_PATTERNS,
     ),
     SECTION_BEHAVIOUR: (
-        CONF_SCAN_INTERVAL,
         CONF_MIN_FILE_AGE,
         CONF_DELETE_AFTER_UPLOAD,
         CONF_DATE_SUBFOLDERS,
@@ -129,6 +136,22 @@ def _options_schema(
             vol.Required(CONF_REMOTE_FOLDER, default=values[CONF_REMOTE_FOLDER]): _remote_selector(
                 remote_choices
             ),
+            vol.Required(SECTION_SCHEDULE): section(
+                vol.Schema(
+                    {
+                        opt(CONF_SYNC_SCHEDULE): SelectSelector(
+                            SelectSelectorConfig(
+                                options=list(SCHEDULES),
+                                mode=SelectSelectorMode.LIST,
+                                translation_key=CONF_SYNC_SCHEDULE,
+                            )
+                        ),
+                        opt(CONF_SCAN_INTERVAL): _number(1, 10080, "min"),
+                        opt(CONF_SYNC_TIME): TimeSelector(),
+                    }
+                ),
+                {"collapsed": False},
+            ),
             vol.Required(SECTION_FOLDERS): section(
                 vol.Schema(
                     {
@@ -151,7 +174,6 @@ def _options_schema(
             vol.Required(SECTION_BEHAVIOUR): section(
                 vol.Schema(
                     {
-                        opt(CONF_SCAN_INTERVAL): _number(0, 1440, "min"),
                         opt(CONF_MIN_FILE_AGE): _number(0, 86400, "s"),
                         opt(CONF_DELETE_AFTER_UPLOAD): BooleanSelector(),
                         opt(CONF_DATE_SUBFOLDERS): BooleanSelector(),
@@ -413,6 +435,13 @@ class PCloudSyncOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         placeholders: dict[str, str] = {"path": ""}
         values = {**default_options(self.hass), **self.config_entry.options}
+        if (
+            CONF_SYNC_SCHEDULE not in self.config_entry.options
+            and int(values[CONF_SCAN_INTERVAL]) < 1
+        ):
+            # older versions: interval 0 meant "only manually"
+            values[CONF_SYNC_SCHEDULE] = SCHEDULE_MANUAL
+            values[CONF_SCAN_INTERVAL] = DEFAULT_SCAN_INTERVAL
 
         if user_input is not None:
             options = _flatten(user_input)

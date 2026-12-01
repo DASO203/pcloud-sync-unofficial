@@ -32,6 +32,8 @@ CONF_WATCH_FOLDERS: Final = "watch_folders"
 CONF_INCLUDE_PATTERNS: Final = "include_patterns"
 CONF_EXCLUDE_PATTERNS: Final = "exclude_patterns"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_SYNC_SCHEDULE: Final = "sync_schedule"
+CONF_SYNC_TIME: Final = "sync_time"
 CONF_MIN_FILE_AGE: Final = "min_file_age"
 CONF_DELETE_AFTER_UPLOAD: Final = "delete_after_upload"
 CONF_DATE_SUBFOLDERS: Final = "date_subfolders"
@@ -44,13 +46,19 @@ CONF_MAX_PARALLEL_UPLOADS: Final = "max_parallel_uploads"
 CONF_UPLOAD_TIMEOUT: Final = "upload_timeout"
 CONF_DRY_RUN: Final = "dry_run"
 
+SCHEDULE_INTERVAL: Final = "interval"
+SCHEDULE_DAILY: Final = "daily"
+SCHEDULE_MANUAL: Final = "manual"
+SCHEDULES: Final = (SCHEDULE_INTERVAL, SCHEDULE_DAILY, SCHEDULE_MANUAL)
+
 CONFLICT_RENAME: Final = "rename"
 CONFLICT_OVERWRITE: Final = "overwrite"
 
 DEFAULT_REMOTE_FOLDER: Final = "/HomeAssistant/Sync"
 DEFAULT_INCLUDE_PATTERNS: Final = "*"
 DEFAULT_EXCLUDE_PATTERNS: Final = "*.tmp, *.part, .*"
-DEFAULT_SCAN_INTERVAL: Final = 15  # minutes, 0 = only manual
+DEFAULT_SCAN_INTERVAL: Final = 15  # minutes (schedule interval)
+DEFAULT_SYNC_TIME: Final = "03:00:00"  # schedule daily
 DEFAULT_MIN_FILE_AGE: Final = 60  # seconds
 DEFAULT_CONFLICT_MODE: Final = CONFLICT_RENAME
 DEFAULT_CACHE_DIRNAME: Final = "pcloud_sync_cache"

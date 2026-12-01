@@ -57,6 +57,20 @@
           "remote_folder": "Pick an existing pCloud folder or type a path, e.g. /HomeAssistant/Sync. Missing folders are created."
         },
         "sections": {
+          "schedule": {
+            "name": "Schedule",
+            "description": "How often the watch folders are synced. Actions (snapshots, Frigate, upload file) always upload immediately.",
+            "data": {
+              "sync_schedule": "Sync",
+              "scan_interval": "Every",
+              "sync_time": "Daily at"
+            },
+            "data_description": {
+              "sync_schedule": "'Every few minutes' checks the folders regularly, 'Once a day' e.g. at night, 'Only manually' via the button or the sync_now action.",
+              "scan_interval": "Minutes between two syncs (schedule 'Every few minutes'), e.g. 15, 60 or 1440 for once a day.",
+              "sync_time": "Time of day (schedule 'Once a day')."
+            }
+          },
           "folders": {
             "name": "Local folders & filters",
             "description": "Pick folders from the list or type your own path. Optional remote sub folder: `/media/frigate/clips -> frigate/clips`. The list shows the folders Home Assistant already allows - other folders need to be allowed first, you will be guided through it.",
@@ -74,7 +88,6 @@
           "behaviour": {
             "name": "Behaviour",
             "data": {
-              "scan_interval": "Sync interval",
               "min_file_age": "Minimum file age",
               "delete_after_upload": "Delete local files after upload",
               "date_subfolders": "Date folders for action uploads",
@@ -82,7 +95,6 @@
               "dry_run": "Dry run (log only)"
             },
             "data_description": {
-              "scan_interval": "How often watch folders are scanned. 0 = only manually (button / action).",
               "min_file_age": "Files changed more recently are skipped (they may still be written).",
               "delete_after_upload": "Deletes a local file ONLY after pCloud confirmed the upload with a matching SHA-1 checksum. Off = local files are never touched.",
               "date_subfolders": "Put snapshots / Frigate events / uploaded files into YYYY/MM/DD sub folders.",
@@ -155,6 +167,13 @@
         "snapshot": "Snapshot (image)",
         "both": "Clip and snapshot"
       }
+    },
+    "sync_schedule": {
+      "options": {
+        "interval": "Every few minutes / hours",
+        "daily": "Once a day at a fixed time",
+        "manual": "Only manually (button / action)"
+      }
     }
   },
   "entity": {
@@ -199,6 +218,9 @@
       },
       "quota_total": {
         "name": "Storage total"
+      },
+      "next_sync": {
+        "name": "Next sync"
       }
     }
   },

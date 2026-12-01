@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import fnmatch
 import hashlib
 import os
@@ -154,6 +154,25 @@ def is_within(path: str | Path, base: str | Path) -> bool:
     except ValueError:
         return False
     return True
+
+
+def parse_time_of_day(value: str | None) -> tuple[int, int]:
+    """ "HH:MM" or "HH:MM:SS" -> (hour, minute); raises ValueError."""
+    parts = str(value or "").strip().split(":")
+    if len(parts) not in (2, 3) or not all(p.isdigit() for p in parts):
+        raise ValueError(f"invalid time: {value!r}")
+    hour, minute = int(parts[0]), int(parts[1])
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        raise ValueError(f"invalid time: {value!r}")
+    return hour, minute
+
+
+def next_daily(now: datetime, hour: int, minute: int) -> datetime:
+    """Next occurrence of hour:minute after *now* (same timezone as *now*)."""
+    candidate = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if candidate <= now:
+        candidate += timedelta(days=1)
+    return candidate
 
 
 def is_protected_cache_path(

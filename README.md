@@ -150,7 +150,9 @@ Start with **Dry run** enabled and check the log – then disable it.
 | **Watch folders** | – | Pick from the list of allowed folders or type a path. Optional mapping: `/media/frigate/clips -> frigate/clips`. Without mapping the folder name is used. |
 | **Include patterns** | `*` | Comma separated glob patterns, matched against file name and relative path, e.g. `*.mp4, *.jpg`. |
 | **Exclude patterns** | `*.tmp, *.part, .*` | Also matches folder names, e.g. `cache` or `.*` (hidden). |
-| **Sync interval** | 15 min | `0` = only via button / `pcloud_sync.sync_now`. |
+| **Sync** (schedule) | every few minutes | *Every few minutes / hours*, *Once a day at a fixed time* or *Only manually* (button / `pcloud_sync.sync_now`). Actions always upload immediately. |
+| **Every** | 15 min | Minutes between two syncs, e.g. `60` or `1440`. |
+| **Daily at** | 03:00 | Time of day for *Once a day*. |
 | **Minimum file age** | 60 s | Skip files that changed recently (still being written). |
 | **Delete local files after upload** | off | Deletes only after a checksum-verified upload. See [Security](#security--transparency). |
 | **Date folders for action uploads** | on | Snapshots, Frigate events and `upload_file` go to `…/YYYY/MM/DD/`. |
@@ -295,6 +297,7 @@ deleted_local: true
 |---|---|
 | `sensor.<name>_status` | `idle`, `syncing`, `error`, `auth_error`. Attributes: last error, active options, watch folders, the 10 most recent actions. |
 | `sensor.<name>_last_sync` | Time of the last sync run. |
+| `sensor.<name>_next_sync` | Time of the next scheduled sync (empty for *Only manually*). |
 | `sensor.<name>_pending_files` | Files still waiting for upload. |
 | `sensor.<name>_uploaded_files` / `_uploaded_data` | Totals (persisted). |
 | `sensor.<name>_deleted_local_files` / `_failed_uploads` | Diagnostics counters. |

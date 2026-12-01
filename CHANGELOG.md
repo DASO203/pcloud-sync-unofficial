@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-01
+
+### Added
+- **Sync schedule** in a new *Schedule* section at the top of the options: *Every few minutes / hours* (interval up to 7 days), *Once a day at a fixed time* (time picker, e.g. at night) or *Only manually*. Existing setups keep their interval; interval `0` becomes *Only manually*.
+- Sensor **Next sync** (time of the next scheduled run, attributes: schedule, interval, daily time).
+
+### Changed
+- The integration is **English only**: setup, options, actions and entities are shown in English also when Home Assistant is set to another language. The German translation was removed (the German README stays).
+
 ## [0.5.0] - 2026-12-01
 
 ### Added

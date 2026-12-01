@@ -223,3 +223,18 @@ def test_remote_folder_choices():
         "/Photos",
     ]
     assert helpers.remote_folder_choices({}) == []
+
+
+def test_parse_time_of_day():
+    assert helpers.parse_time_of_day("03:00:00") == (3, 0)
+    assert helpers.parse_time_of_day("23:59") == (23, 59)
+    for bad in ("", "24:00", "7", "ab:cd", "12:60", None):
+        with pytest.raises(ValueError):
+            helpers.parse_time_of_day(bad)
+
+
+def test_next_daily():
+    now = datetime(2026, 12, 1, 2, 30)
+    assert helpers.next_daily(now, 3, 0) == datetime(2026, 12, 1, 3, 0)
+    assert helpers.next_daily(now, 2, 30) == datetime(2026, 12, 2, 2, 30)  # now counts as past
+    assert helpers.next_daily(now, 1, 0) == datetime(2026, 12, 2, 1, 0)

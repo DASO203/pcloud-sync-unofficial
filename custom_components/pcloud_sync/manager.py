@@ -34,7 +34,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -51,6 +51,8 @@ from .const import (
     MEDIA_BOTH,
     MEDIA_CLIP,
     MEDIA_SNAPSHOT,
+    SCHEDULE_DAILY,
+    SCHEDULE_MANUAL,
     STATUS_AUTH_ERROR,
     STATUS_ERROR,
     STATUS_IDLE,
@@ -65,6 +67,7 @@ from .helpers import (
     human_size,
     is_within,
     join_remote,
+    next_daily,
     remove_empty_parents,
     sanitize_name,
     scan_folder,
@@ -108,6 +111,7 @@ class SyncManager:
         self.settings = settings
         self.status = STATUS_IDLE
         self.last_sync: datetime | None = None
+        self.next_sync: datetime | None = None  # next scheduled run
         self.last_error: str | None = None
         self.pending = 0
         self.stats = SyncStats()
@@ -138,23 +142,43 @@ class SyncManager:
 
     @callback
     def async_start(self) -> None:
-        """Start the periodic sync (if enabled and folders are configured)."""
-        if self.settings.scan_interval_min <= 0:
-            _LOGGER.info("Automatic sync disabled (interval 0); use the service or button")
+        """Start the scheduled sync (interval or daily; not for "manual")."""
+        settings = self.settings
+        if settings.schedule == SCHEDULE_MANUAL:
+            _LOGGER.info("Automatic sync off (schedule: manual); use the action or the button")
             return
-        if not self.settings.watch_folders and not self.settings.use_local_cache:
+        if not settings.watch_folders and not settings.use_local_cache:
             return
 
+        if settings.schedule == SCHEDULE_DAILY:
+            hour, minute = settings.sync_time
+
+            async def _daily(now: datetime) -> None:
+                self.next_sync = next_daily(dt_util.now(), hour, minute)
+                await self.async_sync(reason="schedule")
+
+            self._unsub_interval = async_track_time_change(
+                self.hass, _daily, hour=hour, minute=minute, second=0
+            )
+            self.next_sync = next_daily(dt_util.now(), hour, minute)
+            _LOGGER.info("Watch folders are synced daily at %02d:%02d", hour, minute)
+            return
+
+        interval = timedelta(minutes=settings.scan_interval_min)
+
         async def _tick(_now: datetime) -> None:
+            self.next_sync = dt_util.utcnow() + interval
             await self.async_sync(reason="schedule")
 
         self._unsub_interval = async_track_time_interval(
             self.hass,
             _tick,
-            timedelta(minutes=self.settings.scan_interval_min),
+            interval,
             name=f"{DOMAIN} periodic sync",
             cancel_on_shutdown=True,
         )
+        self.next_sync = dt_util.utcnow() + interval
+        _LOGGER.info("Watch folders are synced every %d min", settings.scan_interval_min)
 
     async def async_stop(self) -> None:
         """Stop timers and flush state."""

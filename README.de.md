@@ -143,7 +143,9 @@ Am besten zuerst den **Testmodus** aktivieren, im Log prüfen – dann deaktivie
 | **Überwachte Ordner** | – | Aus der Liste der freigegebenen Ordner wählen oder Pfad eintippen. Optional mit Zuordnung: `/media/frigate/clips -> frigate/clips`. Ohne Zuordnung wird der Ordnername genutzt. |
 | **Einschluss-Muster** | `*` | Kommagetrennte Glob-Muster für Dateiname und relativen Pfad, z. B. `*.mp4, *.jpg`. |
 | **Ausschluss-Muster** | `*.tmp, *.part, .*` | Greift auch auf Ordnernamen, z. B. `cache` oder `.*` (versteckt). |
-| **Sync-Intervall** | 15 Min. | `0` = nur über Button / `pcloud_sync.sync_now`. |
+| **Sync** (Zeitplan) | alle paar Minuten | *Every few minutes / hours*, *Once a day at a fixed time* oder *Only manually* (Button / `pcloud_sync.sync_now`). Aktionen laden immer sofort hoch. |
+| **Every** | 15 Min. | Minuten zwischen zwei Syncs, z. B. `60` oder `1440`. |
+| **Daily at** | 03:00 | Uhrzeit für *Once a day*. |
 | **Mindestalter einer Datei** | 60 s | Kürzlich geänderte Dateien überspringen (werden evtl. noch geschrieben). |
 | **Lokale Dateien nach dem Upload löschen** | aus | Löscht nur nach per Prüfsumme verifiziertem Upload. Siehe [Sicherheit](#sicherheit--transparenz). |
 | **Datumsordner für Aktions-Uploads** | an | Snapshots, Frigate-Events und `upload_file` landen in `…/JJJJ/MM/TT/`. |
@@ -276,6 +278,7 @@ Die beiden Zurücklese-Aktionen sehen nur den pCloud-Zielordner dieser Integrati
 |---|---|
 | `sensor.<name>_status` | `idle`, `syncing`, `error`, `auth_error`. Attribute: letzter Fehler, aktive Optionen, Ordner, die 10 letzten Aktionen. |
 | `sensor.<name>_last_sync` | Zeitpunkt des letzten Sync-Laufs. |
+| `sensor.<name>_next_sync` | Zeitpunkt des nächsten geplanten Syncs (leer bei *Only manually*). |
 | `sensor.<name>_pending_files` | Noch ausstehende Dateien. |
 | `sensor.<name>_uploaded_files` / `_uploaded_data` | Summen (bleiben über Neustarts erhalten). |
 | `sensor.<name>_deleted_local_files` / `_failed_uploads` | Diagnose-Zähler. |

@@ -63,6 +63,16 @@ MANAGER_SENSORS: tuple[ManagerSensorDescription, ...] = (
         value_fn=lambda m: m.last_sync,
     ),
     ManagerSensorDescription(
+        key="next_sync",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda m: m.next_sync,
+        attrs_fn=lambda m: {
+            "schedule": m.settings.schedule,
+            "interval_min": m.settings.scan_interval_min,
+            "daily_at": "{:02d}:{:02d}".format(*m.settings.sync_time),
+        },
+    ),
+    ManagerSensorDescription(
         key="pending_files",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda m: m.pending,

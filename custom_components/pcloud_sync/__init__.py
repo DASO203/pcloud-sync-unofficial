@@ -109,11 +109,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PCloudSyncConfigEntry) -
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
 
     _LOGGER.info(
-        "pCloud Sync ready: target %s, %d watch folder(s), interval %s min, "
+        "pCloud Sync ready: target %s, %d watch folder(s), schedule %s, "
         "delete after upload: %s, local cache: %s, dry run: %s",
         settings.remote_folder,
         len(settings.watch_folders),
-        settings.scan_interval_min,
+        settings.schedule
+        if settings.schedule != "interval"
+        else f"every {settings.scan_interval_min} min",
         settings.delete_after_upload,
         settings.use_local_cache,
         settings.dry_run,
