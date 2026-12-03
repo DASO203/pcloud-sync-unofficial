@@ -97,6 +97,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: PCloudSyncConfigEntry) -
     )
     await quota.async_config_entry_first_refresh()
 
+    if "@" in entry.title:
+        # Entries created before 0.3.0 were named after the account email: keep it out of the UI.
+        hass.config_entries.async_update_entry(entry, title="pCloud")
+
     settings = SyncSettings.from_options(hass, entry.options)
     manager = SyncManager(hass, entry, api, settings)
     await manager.async_load()
