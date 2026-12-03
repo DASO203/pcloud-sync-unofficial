@@ -271,7 +271,7 @@ All actions return a response (use `response_variable`) and accept an optional `
 | Action | Fields | Description |
 |---|---|---|
 | `pcloud_sync.sync_now` | – | Scan watch folders (and cache) now. |
-| `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload` | Upload one local file (must be in an allowed folder). |
+| `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload`, `date_subfolders` (optional, overrides the option) | Upload one local file (must be in an allowed folder). |
 | `pcloud_sync.upload_camera_snapshot` | `entity_id`, `subfolder`, `filename` | Snapshot of one or more cameras. |
 | `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `retries` | Download from Frigate (URL from the integration options) and upload. Retries every 10 s while Frigate is still creating the clip. |
 | `pcloud_sync.list_folder` | `path`, `recursive` | **Read back:** list files below the target folder. *Administrators only.* |

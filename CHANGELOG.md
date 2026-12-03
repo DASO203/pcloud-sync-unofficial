@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-03
+
+### Added
+- `upload_file` action: optional field **`date_subfolders`** that overrides the *Date folders for action uploads* option for this one upload. The Alcedo NVR integration uses it to keep all its videos and pictures in one folder (their names already carry date, time and camera).
+
 ## [0.6.1] - 2026-12-03
 
 ### Changed

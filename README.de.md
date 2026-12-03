@@ -264,7 +264,7 @@ Alle Aktionen liefern eine Antwort (`response_variable`) und akzeptieren optiona
 | Aktion | Felder | Beschreibung |
 |---|---|---|
 | `pcloud_sync.sync_now` | – | Überwachte Ordner (und Zwischenspeicher) sofort synchronisieren. |
-| `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload` | Eine lokale Datei hochladen (muss in einem freigegebenen Ordner liegen). |
+| `pcloud_sync.upload_file` | `path`, `subfolder`, `delete_after_upload`, `date_subfolders` (optional, überschreibt die Option) | Eine lokale Datei hochladen (muss in einem freigegebenen Ordner liegen). |
 | `pcloud_sync.upload_camera_snapshot` | `entity_id`, `subfolder`, `filename` | Snapshot einer oder mehrerer Kameras. |
 | `pcloud_sync.upload_frigate_event` | `event_id`, `media` (`clip`/`snapshot`/`both`), `camera_name`, `subfolder`, `retries` | Von Frigate laden (URL aus den Optionen der Integration) und hochladen. Versucht es alle 10 s erneut, solange Frigate den Clip noch erstellt. |
 | `pcloud_sync.list_folder` | `path`, `recursive` | **Zurücklesen:** Dateien unterhalb des Zielordners auflisten. *Nur für Administratoren.* |

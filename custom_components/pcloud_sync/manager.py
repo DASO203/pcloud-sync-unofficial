@@ -227,10 +227,14 @@ class SyncManager:
 
     # ---------------------------------------------------------------- helpers
 
-    def _service_folder(self, subfolder: str | None) -> str:
-        """Remote folder for service uploads (optionally with date folders)."""
+    def _service_folder(self, subfolder: str | None, date_folders: bool | None = None) -> str:
+        """Remote folder for service uploads (optionally with date folders).
+
+        *date_folders* overrides the option for one call (e.g. Alcedo NVR keeps
+        all its files in one folder - their names already carry date and time).
+        """
         segments = [self.settings.remote_folder, subfolder or ""]
-        if self.settings.date_subfolders:
+        if self.settings.date_subfolders if date_folders is None else date_folders:
             segments.append(date_subfolder(dt_util.now()))
         return join_remote(*segments)
 
@@ -683,7 +687,11 @@ class SyncManager:
             ) from err
 
     async def async_upload_path(
-        self, path: str, subfolder: str | None, delete_after: bool
+        self,
+        path: str,
+        subfolder: str | None,
+        delete_after: bool,
+        date_folders: bool | None = None,
     ) -> dict[str, Any]:
         """Upload a single local file (service ``upload_file``)."""
 
@@ -701,7 +709,7 @@ class SyncManager:
             )
 
         file = await self.hass.async_add_executor_job(_check)
-        remote_folder = self._service_folder(subfolder)
+        remote_folder = self._service_folder(subfolder, date_folders)
         info = await self._guard_auth(
             self._upload_local_file(
                 file,

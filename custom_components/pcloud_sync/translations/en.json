@@ -259,6 +259,10 @@
           "name": "Delete after upload",
           "description": "Delete the local file after a checksum-verified upload."
         },
+        "date_subfolders": {
+          "name": "Date folders",
+          "description": "Put the file into a YYYY/MM/DD sub folder. Not set = as in the options."
+        },
         "config_entry_id": {
           "name": "pCloud account",
           "description": "Only needed if more than one account is configured."

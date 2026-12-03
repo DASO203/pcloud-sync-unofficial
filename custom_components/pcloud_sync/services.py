@@ -21,6 +21,7 @@ from homeassistant.helpers.service import async_register_admin_service
 from .const import (
     ATTR_CAMERA_NAME,
     ATTR_CONFIG_ENTRY_ID,
+    ATTR_DATE_SUBFOLDERS,
     ATTR_DELETE_AFTER,
     ATTR_EVENT_ID,
     ATTR_FILENAME,
@@ -54,6 +55,7 @@ UPLOAD_FILE_SCHEMA = vol.Schema(
         **_SUBFOLDER,
         vol.Required(ATTR_PATH): cv.string,
         vol.Optional(ATTR_DELETE_AFTER, default=False): cv.boolean,
+        vol.Optional(ATTR_DATE_SUBFOLDERS): cv.boolean,
     }
 )
 UPLOAD_SNAPSHOT_SCHEMA = vol.Schema(
@@ -114,6 +116,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             call.data[ATTR_PATH],
             call.data.get(ATTR_SUBFOLDER),
             call.data[ATTR_DELETE_AFTER],
+            call.data.get(ATTR_DATE_SUBFOLDERS),
         )
 
     async def upload_snapshot(call: ServiceCall) -> ServiceResponse:
