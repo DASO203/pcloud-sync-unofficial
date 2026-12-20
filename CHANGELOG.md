@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-20
+
+### Security
+- File names from actions (`filename` of `upload_camera_snapshot`, `camera_name` of `upload_frigate_event`) can no longer carry path parts: `/` and `\` are replaced like the other forbidden characters. With *Use local cache* on, the cache file is also checked to be inside the cache folder before anything is created or written.
+- `upload_file` is limited to administrators, like the read-back actions. It can read (and with `delete_after_upload` delete) any file in an allowed folder, the config folder included. Calls from other integrations and automations without a user, such as Alcedo NVR, keep working.
+
 ## [0.7.0] - 2026-12-03
 
 ### Added

@@ -155,9 +155,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
             hass, DOMAIN, name, handler, schema=schema, supports_response=SupportsResponse.ONLY
         )
 
+    # upload_file reads (and with delete_after_upload deletes) any file in an
+    # allowed folder, the config folder included, so it is limited to
+    # administrators as well. Calls from other integrations have no user.
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_UPLOAD_FILE,
+        upload_file,
+        schema=UPLOAD_FILE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+
     for name, handler, schema in (
         (SERVICE_SYNC_NOW, sync_now, SYNC_NOW_SCHEMA),
-        (SERVICE_UPLOAD_FILE, upload_file, UPLOAD_FILE_SCHEMA),
         (SERVICE_UPLOAD_SNAPSHOT, upload_snapshot, UPLOAD_SNAPSHOT_SCHEMA),
         (SERVICE_UPLOAD_FRIGATE_EVENT, upload_frigate, UPLOAD_FRIGATE_SCHEMA),
     ):

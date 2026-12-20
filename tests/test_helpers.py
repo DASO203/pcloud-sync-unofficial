@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 import importlib.util
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import sys
 import time
 
@@ -45,6 +45,11 @@ def test_sanitize_name():
     assert helpers.sanitize_name('cam:1<2>"x"|?*.jpg') == "cam_1_2__x____.jpg"
     assert helpers.sanitize_name("name. ") == "name"
     assert len(helpers.sanitize_name("x" * 400)) == 255
+    # Folder separators never survive, so a name cannot carry path parts.
+    for name in ("../../somewhere/file.jpg", "..\\..\\file.jpg", "/etc/passwd"):
+        cleaned = helpers.sanitize_name(name)
+        assert "/" not in cleaned and "\\" not in cleaned
+        assert PurePosixPath(cleaned).name == cleaned
     for bad in ("", ".", "..", "   "):
         with pytest.raises(helpers.UnsafePathError):
             helpers.sanitize_name(bad)

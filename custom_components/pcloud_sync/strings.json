@@ -245,7 +245,7 @@
     },
     "upload_file": {
       "name": "Upload file",
-      "description": "Uploads a single local file. The file must be in an allowed folder.",
+      "description": "Uploads a single local file. The file must be in an allowed folder. Administrators only.",
       "fields": {
         "path": {
           "name": "Path",

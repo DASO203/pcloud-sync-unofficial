@@ -593,10 +593,17 @@ class SyncManager:
     # ---------------------------------------------------------------- service uploads
 
     def _cache_target(self, remote_folder: str, filename: str) -> Path:
-        """Local cache file that mirrors the remote location."""
+        """Local cache file that mirrors the remote location.
+
+        Raises HomeAssistantError if the result would leave the cache folder;
+        nothing is created or written in that case.
+        """
         root = split_remote_path(self.settings.remote_folder)
         parts = split_remote_path(remote_folder)[len(root) :]
-        return Path(self.settings.cache_path, *parts, filename)
+        target = Path(self.settings.cache_path, *parts, sanitize_name(filename))
+        if not is_within(target, self.settings.cache_path):
+            raise HomeAssistantError(f"{filename} would be written outside the cache folder")
+        return target
 
     async def _store_in_cache_and_upload(
         self, target: Path, source: str, remote_folder: str
@@ -640,10 +647,9 @@ class SyncManager:
             return {"dry_run": True, "remote_path": target}
 
         if self.settings.use_local_cache:
-            target = self._cache_target(remote_folder, filename)
 
             def _write() -> Path:
-                final = _unique_path(target)
+                final = _unique_path(self._cache_target(remote_folder, filename))
                 final.parent.mkdir(parents=True, exist_ok=True)
                 part = final.with_name(final.name + _PART_SUFFIX)
                 part.write_bytes(data)
@@ -879,7 +885,7 @@ class SyncManager:
         """Write a download into the cache without holding it in memory."""
         remote_folder = self._service_folder(subfolder)
         target = await self.hass.async_add_executor_job(
-            _unique_path, self._cache_target(remote_folder, sanitize_name(filename))
+            lambda: _unique_path(self._cache_target(remote_folder, filename))
         )
         part = target.with_name(target.name + _PART_SUFFIX)
         await self.hass.async_add_executor_job(

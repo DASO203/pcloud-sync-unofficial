@@ -16,8 +16,9 @@ from pathlib import Path, PurePosixPath
 import re
 from typing import Any
 
-# Characters pCloud (and most file systems) do not accept in names.
-_FORBIDDEN_CHARS = re.compile(r'[\x00-\x1f\x7f<>:"\\|?*]')
+# Characters pCloud (and most file systems) do not accept in names. "/" and
+# "\\" separate folders, so a name with them could carry path parts.
+_FORBIDDEN_CHARS = re.compile(r'[\x00-\x1f\x7f<>:"/\\|?*]')
 _MAX_NAME_LENGTH = 255
 _HASH_CHUNK = 1024 * 1024
 
@@ -47,6 +48,7 @@ class LocalFile:
 def sanitize_name(name: str) -> str:
     """Return a single, safe path component for pCloud.
 
+    Folder separators are replaced, so the result never contains path parts.
     Raises UnsafePathError for names that cannot be made safe ("", ".", "..").
     """
     cleaned = _FORBIDDEN_CHARS.sub("_", name).strip().rstrip(".")
